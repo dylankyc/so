@@ -1,0 +1,1907 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>so · 本地文件搜索</title>
+  <meta name="description" content="用 so 在 macOS、Windows 和 Linux 上搜索本地文件和文件夹。试试中文文件名、通配符和扩展名筛选，选择桌面或终端界面。">
+  <link rel="canonical" href="https://dylankyc.github.io/so/">
+  <link rel="alternate" hreflang="zh-CN" href="https://dylankyc.github.io/so/">
+  <link rel="alternate" hreflang="en" href="https://dylankyc.github.io/so/en/">
+  <link rel="alternate" hreflang="x-default" href="https://dylankyc.github.io/so/">
+  <link rel="icon" type="image/png" href="assets/so.png">
+  <meta property="og:title" content="so · 本地文件搜索">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dylankyc.github.io/so/">
+  <meta property="og:description" content="记得几个字，就能找到文件。">
+  <meta property="og:image" content="https://dylankyc.github.io/so/assets/koala-search.png">
+  <meta property="og:image:alt" content="一只考拉正在黄色文件夹里找文件">
+  <meta name="theme-color" content="#ffffff">
+  <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #191918;
+  --sub: #575753;
+  --faint: #6d6d66;
+  --rule: #e6e6e2;
+  --paper: #f7f7f5;
+  --marker: #ffda65;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 98px;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font:
+    16px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+figure,
+ul {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+a,
+button,
+select {
+  touch-action: manipulation;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    transform 0.16s;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: #ffe593;
+}
+:focus-visible {
+  outline: 3px solid #3874db;
+  outline-offset: 3px;
+}
+.skip,
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  background: #fff;
+  padding: 10px;
+}
+.wrap {
+  width: min(1072px, 88%);
+  margin-inline: auto;
+}
+.header {
+  background: #fffffff2;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+}
+.header.raised {
+  border-color: var(--rule);
+}
+.header nav,
+.links,
+.brand,
+nav a,
+.button,
+.actions,
+.platforms,
+.demo-search,
+.examples,
+.sample-label,
+.demo-foot,
+.demo-foot small,
+.demo-foot button,
+.icon-button,
+.switch,
+.switch button,
+.quiet-link,
+.up,
+footer,
+figcaption,
+figcaption a,
+.section-heading,
+.file,
+.command,
+.command button,
+.brew-head,
+summary,
+.row-name {
+  display: flex;
+  align-items: center;
+}
+.header nav {
+  max-width: 1350px;
+  padding: 0 clamp(22px, 4%, 58px);
+  margin: auto;
+  height: 74px;
+  gap: 34px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.072em;
+  line-height: 1;
+  font-size: 31px;
+  gap: 7px;
+}
+.brand img {
+  object-fit: contain;
+}
+.links {
+  gap: 5px;
+}
+nav a:not(.brand) {
+  padding: 6px 11px;
+  border-radius: 7px;
+  gap: 7px;
+  white-space: nowrap;
+}
+nav a:not(.brand):hover,
+.demo-foot button:hover,
+.icon-button:hover,
+.up:hover {
+  background: #f3f3f1;
+}
+#language {
+  margin-left: auto;
+  font-size: 14px;
+}
+#language .icon {
+  width: 17px;
+}
+.github {
+  position: relative;
+  margin-left: -14px;
+}
+.github::before {
+  content: "";
+  width: 1px;
+  height: 18px;
+  background: var(--rule);
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.github .ic-external {
+  width: 15px;
+  margin-left: -4px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 4%;
+  align-items: center;
+  padding: 70px 0 68px;
+}
+.hero-copy {
+  z-index: 1;
+}
+h1 {
+  font-size: clamp(49px, 5.1vw, 70px);
+  font-weight: 800;
+  line-height: 1.21;
+  letter-spacing: -0.055em;
+  color: #161615;
+  white-space: nowrap;
+}
+html:lang(en) h1 {
+  font-size: clamp(45px, 5.08vw, 70px);
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+  font-weight: 750;
+}
+html:lang(en) .title {
+  letter-spacing: -0.04em;
+}
+.ink {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.ink::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto -0.045em 0.075em -0.03em;
+  background: var(--marker);
+  height: 0.22em;
+  transform: rotate(-1.6deg);
+  clip-path: polygon(1% 24%, 40% 7%, 94% 0, 100% 12%, 99% 80%, 90% 88%, 5% 100%, 0 83%);
+}
+.hero-copy > p {
+  margin: 20px 0 25px;
+  max-width: 24em;
+  color: var(--sub);
+  font-size: 19px;
+  line-height: 1.7;
+  letter-spacing: 0.006em;
+  text-wrap: pretty;
+}
+html:lang(en) .hero-copy > p {
+  max-width: 26em;
+  letter-spacing: -0.012em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.hero-art {
+  width: 100%;
+  justify-self: end;
+  margin-top: 1%;
+}
+.actions {
+  gap: 12px;
+}
+.button {
+  min-height: 48px;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  gap: 9px;
+  padding: 0 21px;
+  box-shadow: 0 1px 2px #00000007;
+}
+.button .icon {
+  width: 18px;
+}
+.solid {
+  background: #1c1c1b;
+  color: white;
+  border-color: #1c1c1b;
+}
+.solid:hover {
+  background: #373735;
+  transform: translateY(-1px);
+}
+.ghost {
+  border-color: #d8d8d3;
+}
+.ghost:hover {
+  background: var(--paper);
+  border-color: #bfbfb9;
+}
+.platforms {
+  font-size: 13px;
+  margin-top: 16px;
+  color: var(--faint);
+  gap: 11px;
+  line-height: 1.4;
+}
+.platforms a {
+  border-right: 1px solid #d9d9d5;
+  padding-right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.platforms span + span::before {
+  content: "·";
+  padding-right: 11px;
+}
+.platforms a:hover,
+.quiet-link:hover,
+.note a:hover,
+figcaption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #111;
+}
+.window {
+  border: 1px solid #deded9;
+  background: white;
+  box-shadow:
+    0 14px 44px -17px #36321e21,
+    0 4px 10px #322d1c08,
+    0 1px 3px #2f2a1c08;
+  border-radius: 15px;
+  overflow: hidden;
+  --pad: 28px;
+}
+.demo-search {
+  padding: 0 var(--pad);
+  height: 76px;
+  gap: 16px;
+  border-bottom: 1px solid var(--rule);
+  transition: box-shadow 0.2s;
+}
+.demo-search:focus-within {
+  box-shadow: inset 0 -2px #edc145;
+}
+.demo-search > .ic-search {
+  width: 26px;
+  height: 26px;
+  color: #242421;
+}
+.demo-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  font-weight: 580;
+  font-size: 25px;
+  line-height: 1.4;
+  outline: none;
+  letter-spacing: -0.018em;
+}
+.demo-search input::placeholder {
+  color: #8c8c86;
+  font-weight: 400;
+}
+.rule {
+  height: 18px;
+  border-left: 1px solid var(--rule);
+}
+.icon-button,
+.up,
+.expand {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  width: 32px;
+  height: 32px;
+  color: var(--faint);
+}
+.sample-label {
+  gap: 7px;
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sample-label svg {
+  width: 17px;
+}
+.examples {
+  gap: 8px;
+  padding: 13px var(--pad);
+  font-size: 13px;
+  color: var(--faint);
+  flex-wrap: wrap;
+}
+.examples > span {
+  margin-right: 3px;
+}
+.examples button {
+  border: 1px solid var(--rule);
+  background: #fafaf8;
+  color: #474743;
+  font-size: 13px;
+  border-radius: 6px;
+  min-height: 30px;
+  padding: 2px 11px;
+  line-height: 1.25;
+}
+.examples button[aria-pressed="true"] {
+  background: #fff4cd;
+  border-color: #f7da83;
+  color: #524119;
+}
+.examples button:hover {
+  border-color: #c1ba9e;
+}
+.examples output {
+  font-size: 13px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.columns,
+.row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 43fr 40fr 12fr;
+  gap: 18px;
+  padding: 0 var(--pad);
+}
+.columns {
+  font-size: 13px;
+  color: var(--faint);
+  background: var(--paper);
+  font-weight: 500;
+  min-height: 37px;
+  border-block: 1px solid #eeeeeb;
+}
+.columns span:last-child,
+.size {
+  text-align: right;
+}
+.row {
+  font-size: 15px;
+  min-height: 52px;
+  line-height: 1.4;
+}
+.row + .row {
+  border-top: 1px solid #efefeb;
+}
+.row:hover {
+  background: #fcfbf7;
+}
+.row-name {
+  font-weight: 550;
+  gap: 12px;
+  min-width: 0;
+}
+.row-name b {
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.kind {
+  width: 24px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  align-items: center;
+}
+.kind svg {
+  width: 23px;
+  height: 25px;
+  overflow: visible;
+}
+mark {
+  background: #ffeb9d;
+  color: inherit;
+  padding: 0 0.04em;
+  border-radius: 3px;
+}
+.where,
+.size {
+  font-size: 14px;
+  color: #676762;
+  overflow-wrap: anywhere;
+}
+.size {
+  font-variant-numeric: tabular-nums;
+}
+.where i {
+  font-style: normal;
+  color: #afafa8;
+  padding: 0 8px;
+}
+.demo-foot {
+  min-height: 50px;
+  padding: 8px var(--pad);
+  gap: 10px;
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  color: var(--faint);
+}
+.demo-foot small,
+.demo-foot button {
+  font-size: 13px;
+  gap: 7px;
+}
+.demo-foot .icon {
+  height: 16px;
+  width: 16px;
+}
+.demo-foot button {
+  color: #474741;
+  white-space: nowrap;
+  padding: 5px 8px;
+  border-radius: 6px;
+  margin-right: -8px;
+}
+.empty {
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--sub);
+}
+code,
+kbd {
+  font-family: var(--mono);
+  background: var(--paper);
+  font-size: 0.89em;
+  line-height: 1.4;
+  border-radius: 4px;
+  padding: 0.12em 0.28em;
+}
+kbd {
+  border: 1px solid #d9d9d5;
+  box-shadow: 0 1px #d9d9d5;
+  color: #41413e;
+  display: inline-block;
+  min-width: 1.65em;
+  text-align: center;
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 58px;
+  padding: 80px 0 92px;
+}
+.features h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+  margin: 12px 0 8px;
+}
+.features > div > .icon {
+  width: 31px;
+  height: 31px;
+  stroke-width: 1.6;
+}
+.features p {
+  color: var(--sub);
+  font-size: 16px;
+  text-wrap: pretty;
+  line-height: 1.75;
+}
+.features code,
+.answers code {
+  font-size: 0.88em;
+}
+html:lang(en) .features p {
+  line-height: 1.55;
+}
+
+.title {
+  font-size: clamp(32px, 3.6vw, 47px);
+  line-height: 1.23;
+  letter-spacing: -0.055em;
+  font-weight: 770;
+  text-wrap: balance;
+}
+.lead {
+  font-size: 18px;
+  margin-top: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.views,
+.download,
+.faq {
+  border-top: 1px solid var(--rule);
+  padding: 88px 0 96px;
+}
+.views {
+  text-align: center;
+}
+.switch {
+  display: none;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #f3f3f1;
+  margin: 27px auto 21px;
+  max-width: 100%;
+}
+.js .switch {
+  display: inline-flex;
+}
+.switch button {
+  flex: 1 0 auto;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  border-radius: 8px;
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.35;
+  padding: 9px 22px;
+  gap: 9px;
+  justify-content: center;
+}
+.switch button:hover {
+  background: #e9e9e6;
+  color: var(--ink);
+}
+.switch button[aria-pressed="true"] {
+  color: var(--ink);
+  background: white;
+  box-shadow:
+    0 0 0 1px #1919180b,
+    0 2px 4px #19191810;
+}
+.shot {
+  padding: clamp(25px, 4.5vw, 54px);
+  position: relative;
+  border-radius: 18px;
+  background: #f6f5f1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7%;
+}
+.shot.gpui {
+  background: #f1f5f1;
+}
+.shot.makepad {
+  background: #f6f5ee;
+}
+.zoom {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 914px;
+  border-radius: 11px;
+  box-shadow:
+    0 0 0 1px #33312a16,
+    0 10px 25px -6px #332f1f22,
+    0 2px 6px #332f1f0d;
+  cursor: default;
+}
+.zoom img {
+  border-radius: inherit;
+  width: 100%;
+}
+.js .zoom {
+  cursor: zoom-in;
+}
+.expand {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  border: 1px solid #dededa;
+  color: var(--ink);
+  background: #fffffff2;
+  box-shadow: 0 1px 6px #0000000b;
+  transition: transform 0.16s;
+}
+.zoom:hover .expand {
+  transform: scale(1.1);
+}
+.expand svg {
+  width: 17px;
+}
+.terminal .zoom {
+  max-width: 530px;
+}
+.keys {
+  font-size: 16px;
+  line-height: 1.75;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.keys strong {
+  font: 600 24px/1.3 var(--mono);
+  margin-bottom: 10px;
+  letter-spacing: -0.05em;
+}
+.keys strong:before {
+  content: "$ ";
+  color: var(--faint);
+}
+.keys kbd {
+  background: white;
+  margin-right: 3px;
+}
+figcaption {
+  padding: 17px 3px 0;
+  font-size: 15px;
+  color: var(--sub);
+  gap: 12px;
+  text-align: left;
+}
+figcaption strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+figcaption a {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+  gap: 5px;
+}
+figcaption .icon {
+  width: 16px;
+}
+#zoom {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  max-height: 94dvh;
+  max-width: 96vw;
+  overflow: auto;
+}
+#zoom::backdrop {
+  background: #151510bf;
+  backdrop-filter: blur(5px);
+}
+#zoom img {
+  max-height: 87vh;
+  max-width: 94vw;
+  width: auto;
+  border-radius: 10px;
+  object-fit: contain;
+  margin: auto;
+}
+#zoom button {
+  background: white;
+  color: var(--ink);
+  margin: 0 0 9px auto;
+  border-radius: 50%;
+}
+body:has(#zoom[open]) {
+  overflow: hidden;
+}
+.section-heading {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quiet-link {
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.quiet-link .icon,
+.note .icon {
+  width: 15px;
+}
+.os.switch {
+  margin-bottom: 20px;
+}
+.os .icon {
+  width: 17px;
+  height: 17px;
+}
+.file {
+  border-block: 1px solid var(--rule);
+  gap: 14px;
+  min-height: 68px;
+  padding: 11px 10px 11px 3px;
+}
+.file + .file {
+  border-top: 0;
+}
+.file:hover {
+  background: var(--paper);
+}
+.file b {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.file span {
+  color: var(--sub);
+  margin-right: auto;
+}
+.file em {
+  font: 13px var(--mono);
+  color: var(--sub);
+}
+.file .icon {
+  margin-left: 10px;
+}
+.note {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--sub);
+  margin-top: 13px;
+  overflow-wrap: anywhere;
+}
+.note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+  margin-left: 9px;
+  text-decoration: underline;
+  text-decoration-color: #a5a59c;
+  text-underline-offset: 3px;
+}
+.brew {
+  margin-top: 44px;
+}
+.brew-head {
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.brew-head h3 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.select .icon {
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+  width: 15px;
+}
+select {
+  border: 1px solid #dcdcd6;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  appearance: none;
+  background: white;
+  padding: 6px 35px 6px 12px;
+  line-height: 1.5;
+  box-shadow: 0 1px 2px #00000006;
+}
+select:hover,
+.command button:hover {
+  background-color: #f0f0ed;
+}
+.command {
+  background: var(--paper);
+  border: 1px solid #eeeee9;
+  border-radius: 11px;
+  justify-content: space-between;
+  padding: 13px 15px 13px 23px;
+  gap: 16px;
+}
+.command code {
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  padding: 0;
+  user-select: all;
+}
+.command button {
+  border: 1px solid #e0e0da;
+  font-size: 14px;
+  gap: 8px;
+  padding: 7px 11px;
+  background: #fff;
+  border-radius: 7px;
+  flex: none;
+  font-weight: 500;
+}
+.command .icon {
+  width: 16px;
+  height: 16px;
+}
+.faq {
+  display: grid;
+  grid-template-columns: 4fr 7fr;
+  gap: 36px;
+}
+.answers {
+  min-width: 0;
+}
+details {
+  border-bottom: 1px solid var(--rule);
+}
+summary {
+  padding: 21px 1px;
+  list-style: none;
+  font-weight: 600;
+  gap: 16px;
+  justify-content: space-between;
+  line-height: 1.4;
+  font-size: 18px;
+  letter-spacing: -0.018em;
+}
+details:first-child summary {
+  padding-top: 10px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary .icon {
+  transition: transform 0.15s;
+  margin-right: 5px;
+}
+details[open] .icon {
+  transform: rotate(45deg);
+}
+details p {
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.8;
+  padding: 0 28px 24px 0;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 29px 0 39px;
+  gap: 24px;
+}
+footer .brand {
+  font-size: 25px;
+  margin-right: auto;
+}
+footer .quiet-link {
+  font-size: 14px;
+}
+.up {
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+.up .icon {
+  width: 17px;
+}
+html:not(.js) :is(a[href="#try"], .expand, #copy, .select),
+.js .fallback {
+  display: none;
+}
+html:not(.js) figure,
+html:not(.js) .fallback {
+  margin-top: 32px;
+}
+@media (max-width: 1050px) {
+  .hero {
+    padding: 50px 0 56px;
+    gap: 1.5%;
+  }
+  .hero-copy > p {
+    font-size: 17px;
+  }
+  .features {
+    gap: 32px;
+  }
+  .keys {
+    font-size: 14px;
+  }
+  .keys strong {
+    font-size: 21px;
+  }
+  .terminal .zoom {
+    width: 65%;
+  }
+  .views,
+  .download,
+  .faq {
+    padding: 70px 0;
+  }
+  .faq {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+@media (max-width: 850px) {
+  .header nav {
+    gap: 18px;
+  }
+  .github {
+    margin-left: 0;
+  }
+  .hero {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  h1,
+  html:lang(en) h1 {
+    font-size: 5.8vw;
+  }
+  .button {
+    min-height: 45px;
+    font-size: 15px;
+    padding: 0 15px;
+    gap: 7px;
+  }
+  .actions {
+    gap: 9px;
+  }
+  .features {
+    gap: 25px;
+    padding: 60px 0 66px;
+  }
+  .features h2 {
+    font-size: 19px;
+  }
+  .features p {
+    font-size: 15px;
+  }
+  .features > div > .icon {
+    width: 27px;
+    height: 27px;
+  }
+  .lead {
+    font-size: 17px;
+  }
+  .terminal .zoom {
+    width: 61%;
+  }
+  .keys {
+    gap: 6px;
+  }
+  .faq {
+    grid-template-columns: auto;
+    gap: 22px;
+  }
+}
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: 76px;
+  }
+  .header nav {
+    height: 59px;
+    gap: 12px;
+    padding: 0 5.2%;
+  }
+  .header .links,
+  .github .ic-external {
+    display: none;
+  }
+  nav a:not(.brand) {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .brand {
+    font-size: 28px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  .github::before {
+    left: -6px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    padding: 40px 0 30px;
+    text-align: center;
+  }
+  .hero-art {
+    width: min(78%, 302px);
+    margin: 0;
+  }
+  .hero-copy {
+    width: 100%;
+  }
+  h1 {
+    font-size: clamp(34px, 10.95vw, 55px);
+    line-height: 1.23;
+  }
+  html:lang(en) h1 {
+    font-size: clamp(32px, 10.35vw, 55px);
+    line-height: 1.075;
+  }
+  .hero-copy > p,
+  html:lang(en) .hero-copy > p {
+    margin: 15px auto 21px;
+    line-height: 1.55;
+    font-size: 16px;
+    max-width: 24em;
+    text-wrap: balance;
+  }
+  .actions,
+  .platforms {
+    justify-content: center;
+  }
+  .platforms {
+    font-size: 12px;
+    margin-top: 13px;
+    gap: 9px;
+  }
+  .platforms span + span::before {
+    padding-right: 9px;
+  }
+  .window {
+    --pad: 16px;
+    border-radius: 12px;
+  }
+  .demo-search {
+    height: 58px;
+    gap: 10px;
+  }
+  .demo-search > .ic-search {
+    width: 21px;
+    height: 21px;
+  }
+  .demo-search input {
+    font-size: 20px;
+  }
+  .rule,
+  .sample-label svg,
+  .examples > span,
+  .columns,
+  .demo-foot small .icon {
+    display: none;
+  }
+  .sample-label {
+    font-size: 12px;
+  }
+  .examples {
+    gap: 6px;
+    padding: 11px var(--pad);
+    border-bottom: 1px solid var(--rule);
+  }
+  .examples button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .examples output {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    row-gap: 2px;
+    padding-block: 11px;
+  }
+  .row-name {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .row-name .kind {
+    width: 20px;
+    height: 21px;
+  }
+  .kind svg {
+    width: 19px;
+    height: 21px;
+  }
+  .where {
+    padding-left: 29px;
+    grid-row: 2;
+    font-size: 12px;
+  }
+  .where i {
+    padding: 0 5px;
+  }
+  .size {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 12px;
+  }
+  .demo-foot small,
+  .demo-foot button {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .demo-foot button {
+    gap: 3px;
+  }
+  .demo-foot {
+    min-height: 46px;
+    padding-block: 10px;
+  }
+  .features {
+    grid-template-columns: auto;
+    padding: 52px 0 56px;
+    gap: 28px;
+  }
+  .features > div {
+    display: grid;
+    grid-template-columns: 27px 1fr;
+    gap: 5px 14px;
+  }
+  .features h2 {
+    margin: 0;
+  }
+  .features p {
+    grid-column: 2;
+  }
+  .title {
+    font-size: clamp(26px, 6.5vw, 36px);
+    line-height: 1.28;
+  }
+  .lead {
+    font-size: 16px;
+    margin-top: 11px;
+  }
+  .views,
+  .download,
+  .faq {
+    padding: 52px 0;
+    text-align: left;
+  }
+  .switch {
+    margin: 21px 0 15px;
+    width: 100%;
+    gap: 2px;
+  }
+  .switch button {
+    font-size: 14px;
+    padding: 9px 6px;
+    gap: 6px;
+  }
+  .os .icon {
+    width: 15px;
+  }
+  .shot {
+    padding: 11px;
+    border-radius: 11px;
+    gap: 20px;
+    flex-direction: column;
+  }
+  .zoom {
+    border-radius: 6px;
+  }
+  .expand {
+    width: 26px;
+    height: 26px;
+    bottom: 5px;
+    right: 5px;
+  }
+  .expand svg {
+    width: 14px;
+  }
+  .terminal .zoom {
+    width: 100%;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    padding-bottom: 10px;
+  }
+  .keys strong {
+    display: none;
+  }
+  figcaption {
+    display: block;
+    font-size: 14px;
+    padding: 12px 0 0;
+  }
+  figcaption strong {
+    margin-right: 6px;
+  }
+  figcaption a {
+    margin-top: 7px;
+    display: inline-flex;
+    margin-left: 6px;
+  }
+  .quiet-link {
+    font-size: 14px;
+  }
+  .file {
+    gap: 9px;
+    padding-right: 4px;
+    min-height: 57px;
+  }
+  .file b {
+    font-size: 15px;
+  }
+  .file span {
+    font-size: 14px;
+  }
+  .file .icon {
+    margin-left: 0;
+    width: 17px;
+  }
+  .file em {
+    font-size: 12px;
+  }
+  .brew {
+    margin-top: 32px;
+  }
+  .brew-head {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brew-head h3 {
+    font-size: 18px;
+  }
+  select {
+    font-size: 14px;
+  }
+  .command {
+    align-items: flex-start;
+    padding: 11px;
+    gap: 10px;
+  }
+  .command code {
+    font-size: 13px;
+  }
+  .command button {
+    padding: 8px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .note {
+    font-size: 13px;
+  }
+  .faq {
+    gap: 14px;
+  }
+  summary {
+    font-size: 16px;
+    padding: 17px 0;
+  }
+  details p {
+    font-size: 15px;
+    padding-right: 12px;
+  }
+  footer {
+    gap: 13px;
+    padding: 20px 0 30px;
+  }
+  footer .brand {
+    font-size: 23px;
+  }
+  footer .brand img {
+    width: 24px;
+  }
+  footer .quiet-link {
+    font-size: 13px;
+    gap: 2px;
+  }
+  footer .quiet-link svg {
+    width: 13px;
+  }
+}
+@media (max-width: 410px) {
+  .wrap {
+    width: 90%;
+  }
+  .hero {
+    padding-top: 30px;
+  }
+  .window {
+    --pad: 12px;
+  }
+  .examples {
+    gap: 5px;
+  }
+  .examples button {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .button {
+    padding: 0 12px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .switch button {
+    font-size: 13px;
+  }
+  .keys {
+    display: flex;
+    padding-right: 22%;
+  }
+}
+@media (max-width: 359px) {
+  .github span,
+  .os .icon,
+  .file em {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .button {
+    padding: 0 9px;
+  }
+  .examples button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .switch button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .file span {
+    font-size: 12px;
+  }
+  footer {
+    gap: 10px;
+  }
+  footer .quiet-link svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="header">
+  <nav aria-label="主导航">
+    <a href="#top" class="brand" aria-label="so 首页"><img src="assets/so.png" width="34" height="34" alt="">so</a>
+    <div class="links">
+      <a href="#try">试一试</a>
+      <a href="#views">界面</a>
+      <a href="#download">下载</a>
+    </div>
+    <a href="en/" id="language" hreflang="en" lang="en"><svg class="icon ic-globe" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M2.5 12h19M12 2.5c-5.3 5.5-5.3 13.5 0 19 5.3-5.5 5.3-13.5 0-19Z"/></svg>English</a>
+    <a href="https://github.com/dylankyc/so" class="github" aria-label="GitHub · dylankyc/so"><svg class="icon ic-github" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.2.8-.6v-2.3c-3.3.8-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6a4.5 4.5 0 0 1 1.3-3.2c-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2a4.5 4.5 0 0 1 1.3 3.2c0 4.6-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.2v3.4c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg><span>GitHub</span><svg class="icon ic-external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 18 6M7 6h11v11"/></svg></a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="headline">
+    <div class="hero-copy">
+      <h1 id="headline">记得<span class="ink">几个字</span>，<br>就能找到文件。</h1>
+      <p>用 so 搜索文件名、路径和扩展名。<br>索引保存在本机，离线也能用。</p>
+      <div class="actions">
+        <a class="button solid" href="#download"><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>下载 so</a>
+        <a class="button ghost" href="#try" id="jump-demo">试试搜索<svg class="icon ic-down" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+      </div>
+      <div class="platforms"><a href="https://github.com/dylankyc/so/releases/tag/v0.2.0">v0.2.0</a><span>macOS</span><span>Windows</span><span>Linux</span></div>
+    </div>
+    <img class="hero-art" src="assets/koala-search.png" width="1536" height="1024" alt="考拉举着放大镜，在黄色文件夹里找文件。" fetchpriority="high">
+  </section>
+
+  <section id="try" class="demo wrap" aria-label="搜索示例文件" hidden>
+    <div class="window">
+      <div class="demo-search">
+        <svg class="icon ic-search" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM15.5 15.5l6 6"/></svg>
+        <input id="query" type="text" inputmode="search" autocapitalize="off" autocomplete="off" spellcheck="false"
+               placeholder="输入文件名或扩展名" aria-label="搜索示例文件" maxlength="96" aria-describedby="demo-note">
+        <button class="icon-button" id="clear" aria-label="清空搜索"><svg class="icon ic-close" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button id="key" hidden aria-label="开始搜索"><kbd>/</kbd></button>
+        <span class="rule"></span>
+        <span class="sample-label"><svg class="icon ic-folder" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>示例文件</span>
+      </div>
+      <div class="examples">
+        <span>试试</span>
+        <button type="button">海边</button>
+        <button type="button">*.mp4</button>
+        <button type="button">旅行 ext:pdf</button>
+        <button type="button">!草稿</button>
+        <output id="count" for="query" aria-live="polite"></output>
+      </div>
+      <div class="columns" aria-hidden="true"><span>名称</span><span>所在文件夹</span><span>大小</span></div>
+      <div id="rows"></div>
+      <div class="demo-foot">
+        <small id="demo-note"><svg class="icon ic-shield" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5.2 3.7 9 8 11 4.3-2 8-5.8 8-11V5ZM8.5 11.8l2.3 2.3 4.8-5"/></svg>仅搜索示例数据，不会读取你的文件。</small>
+        <button id="show-all">查看全部<svg class="icon ic-right" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap features" aria-label="功能">
+    <div><svg class="icon ic-folders" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.8Q2 5.1 3.9 5l4.7-.1 2.2 2.2 7.4-.1q1.6 0 1.6 1.8V10M2.2 6.8 2.4 18Q2.4 20 4 20l14.2-.1q1.3 0 1.6-1.3L22 11q.3-1.4-1.3-1.4l-13.3.2q-1.4 0-1.7 1.2L3 19m11-15 1.1-2.1M17.3 5 20 3.3"/></svg><h2>选择搜索范围</h2><p>添加常用文件夹，子目录也会一起索引。遇到同名文件，看旁边的路径就能分清。</p></div>
+    <div><svg class="icon ic-sliders" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h3m5 0h12M2 12h12m5 0h3M2 18h6m5 0h9M10 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM19 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM13 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg><h2>组合搜索条件</h2><p>输入 <code>*.mp4</code> 找视频，加上 <code>!草稿</code> 排除草稿。常用的查询可以保存，下次直接打开。</p></div>
+    <div><svg class="icon ic-refresh" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M21 20v-6h-6M3.2 10c1.4-7.8 12.6-10.5 17.1-2.1M20.8 14c-1.4 7.8-12.6 10.5-17.1 2.1"/></svg><h2>自动更新索引</h2><p>保持桌面应用或 <code>so watch</code> 运行。新建、移动或重命名文件时，索引会自动更新。</p></div>
+  </section>
+
+  <section id="views" class="views wrap" aria-labelledby="views-title">
+    <h2 class="title" id="views-title">桌面和终端，共用一份索引。</h2>
+    <p class="lead">在桌面上选好文件夹，就可以直接在终端搜索。</p>
+    <div class="switch" data-group="views" role="group" aria-label="选择界面">
+      <button data-choice="tauri" aria-pressed="true">Tauri</button>
+      <button data-choice="gpui" aria-pressed="false">GPUI</button>
+      <button data-choice="makepad" aria-pressed="false">Makepad</button>
+      <button data-choice="terminal" aria-pressed="false">终端</button>
+    </div>
+    <div class="showcase">
+      <figure data-panel="views" data-id="tauri">
+        <div class="shot tauri">
+          <a class="zoom" href="assets/tauri.png" aria-label="放大查看 Tauri">
+            <img src="assets/tauri.png" width="1130" height="735" alt="Tauri 在 Documents 中找到 19 个 MP4 文件" loading="lazy" decoding="async">
+            <span class="expand"><svg class="icon ic-expand" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+        </div>
+        <figcaption><strong>Tauri</strong> 输入通配符，按目录缩小范围，再把这次搜索存下来。<a href="#download" data-get="tauri">安装 Tauri <svg class="icon ic-down" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></figcaption>
+        </figure>
+<figure data-panel="views" data-id="gpui">
+        <div class="shot gpui">
+          <a class="zoom" href="assets/gpui.png" aria-label="放大查看 GPUI">
+            <img src="assets/gpui.png" width="1150" height="755" alt="GPUI 同时展示文件名和文件夹的末尾" loading="lazy" decoding="async">
+            <span class="expand"><svg class="icon ic-expand" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+        </div>
+        <figcaption><strong>GPUI</strong> 按名称、大小或修改时间给结果排序，直接跳到文件所在的目录。<a href="#download" data-get="gpui">安装 GPUI <svg class="icon ic-down" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></figcaption>
+        </figure>
+<figure data-panel="views" data-id="makepad">
+        <div class="shot makepad">
+          <a class="zoom" href="assets/makepad.png" aria-label="放大查看 Makepad">
+            <img src="assets/makepad.png" width="1150" height="755" alt="Makepad 中的文件类型、位置和搜索结果" loading="lazy" decoding="async">
+            <span class="expand"><svg class="icon ic-expand" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a>
+        </div>
+        <figcaption><strong>Makepad</strong> 用侧栏切换文件夹和类型，选中一行就能查看完整路径。<a href="#download" data-get="makepad">安装 Makepad <svg class="icon ic-down" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></figcaption>
+        </figure>
+<figure data-panel="views" data-id="terminal">
+        <div class="shot terminal">
+          <a class="zoom" href="assets/terminal.png" aria-label="放大查看 TUI">
+            <img src="assets/terminal.png" width="530" height="354" alt="终端里按 concert 搜到多个同名文件" loading="lazy" decoding="async">
+            <span class="expand"><svg class="icon ic-expand" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></span>
+          </a><div class="keys"><strong>so tui</strong><p><kbd>↑</kbd> <kbd>↓</kbd> 选择结果</p>
+            <p><kbd>F2</kbd> 查看完整路径</p>
+            <p><kbd>Enter</kbd> 输出路径</p><p><kbd>Ctrl</kbd> + <kbd>O</kbd> 打开文件</p></div>
+        </div>
+        <figcaption><strong>TUI</strong> 在终端运行 so，输入关键词，用方向键选择。<a href="#download" data-get="terminal">安装 TUI <svg class="icon ic-down" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></figcaption>
+        </figure>
+    </div>
+  </section>
+
+  <section class="wrap download" id="download" aria-labelledby="dl-title">
+    <div class="section-heading"><h2 class="title" id="dl-title">下载 so</h2><a class="quiet-link" href="https://github.com/dylankyc/so/releases/tag/v0.2.0">v0.2.0 · 发行说明和校验值<svg class="icon ic-external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 18 6M7 6h11v11"/></svg></a></div>
+    <p class="lead">每个安装包都包含三个桌面应用、命令行和终端界面。</p>
+    <div class="os switch" role="group" aria-label="选择系统" data-group="os">
+      <button data-choice="mac" aria-pressed="true"><svg class="icon ic-apple" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.3c0 2.5-1.9 5-4.7 5 .1-2.5 2-4.6 4.7-5ZM20.8 16c-1.6 4.3-3.4 6.5-5.3 6.5-1.3 0-2.2-1-3.8-1s-2.5 1-3.6 1C5 22.5 2 16.8 2 12.7c0-3.6 2.4-6.5 5.5-6.5 1.7 0 3.1 1 4.2 1 1 0 2.8-1.1 4.6-1.1 1.7 0 3.3.7 4.3 2.2-4.1 2.4-3.4 6.4.2 7.7Z"/></svg>macOS</button>
+      <button data-choice="win" aria-pressed="false"><svg class="icon ic-windows" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4.8 10.2 3.6V11H2ZM11.5 3.4 22 2v9H11.5ZM2 12.5h8.2v7.7L2 19Zm9.5 0H22V22l-10.5-1.6Z"/></svg>Windows</button>
+      <button data-choice="linux" aria-pressed="false"><svg class="icon ic-linux" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6m9 0h7"/></svg>Linux</button>
+    </div>
+    <div data-panel="os" data-id="mac">
+      <h3 class="fallback">macOS</h3>
+      <a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-0.2.0-macos-universal.zip"><b>macOS</b><span>Apple silicon + Intel</span><em>ZIP</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+      <p class="note">适用于 macOS 13 及以上版本。解压后请先读 <code>START_HERE.txt</code>。应用采用临时签名，未经 Apple 公证，系统可能阻止首次打开。</p>
+    </div>
+    <div data-panel="os" data-id="win">
+      <h3 class="fallback">Windows</h3>
+      <a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-0.2.0-windows-amd64.zip"><b>Windows</b><span>x64</span><em>ZIP</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+<a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-0.2.0-windows-arm64.zip"><b>Windows</b><span>ARM64</span><em>ZIP</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+      <p class="note">Windows 版本尚未签名。请完整解压，保留 WebView2Loader.dll 和 resources 目录。</p>
+    </div>
+    <div data-panel="os" data-id="linux">
+      <h3 class="fallback">Linux</h3>
+      <a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-0.2.0-linux-amd64.tar.gz"><b>Linux</b><span>x86-64</span><em>tar.gz</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+<a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-0.2.0-linux-arm64.tar.gz"><b>Linux</b><span>ARM64</span><em>tar.gz</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+<a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-search_0.2.0_amd64.deb"><b>Debian / Ubuntu</b><span>x86-64</span><em>deb</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+<a class="file" href="https://github.com/dylankyc/so/releases/download/v0.2.0/so-search_0.2.0_arm64.deb"><b>Debian / Ubuntu</b><span>ARM64</span><em>deb</em><svg class="icon ic-download" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></a>
+      <p class="note">使用 Tauri 需要 GTK 3 和 WebKitGTK 4.1。仅使用命令行或终端界面时无需图形环境。</p>
+    </div>
+    <div class="brew" id="brew">
+      <div class="brew-head"><h3>用 Homebrew 安装</h3>
+        <label class="select"><span class="sr">选择安装包</span><select id="package">
+          <option value="so-gpui">GPUI</option><option value="so-tauri">Tauri</option><option value="so-makepad">Makepad</option>
+          <option value="desktop">全部桌面应用</option><option value="cli">CLI + TUI</option>
+        </select><svg class="icon ic-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label>
+      </div>
+      <div class="command"><code id="brew-command">brew install --cask dylankyc/tap/so-gpui</code><button id="copy" type="button" aria-label="复制命令"><svg class="icon ic-copy" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg><span aria-live="polite">复制</span></button></div>
+      <p class="note" id="brew-help">已有此 tap 时，先运行 <code>brew update</code>。<a href="https://github.com/dylankyc/so/releases/tag/v0.2.0">升级旧版套装<svg class="icon ic-external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 18 6M7 6h11v11"/></svg></a></p>
+    </div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="faq-title">
+    <h2 class="title" id="faq-title">常见问题</h2>
+    <div class="answers">
+      <details><summary>第一次怎么开始搜索？<svg class="icon ic-plus" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>在桌面应用里点击 <b>+ Add folder</b>，或者在终端运行 <code>so</code>，按 <kbd>Tab</kbd> 选择 <b>Add folder to index</b>。首次扫描可能需要一些时间，完成前只能搜到已扫描的文件。</p></details>
+      <details><summary>会读取文件内容吗？<svg class="icon ic-plus" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>建立搜索索引时，so 记录文件名、路径、大小和修改时间等信息，不索引正文。索引保存在本机，未加密。</p></details>
+      <details><summary>三个桌面版本可以一起装吗？<svg class="icon ic-plus" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>可以。<code>so-tauri</code>、<code>so-gpui</code> 和 <code>so-makepad</code> 各自独立安装。<code>so-desktop</code> 是打开 Tauri 的兼容命令。同一份索引一次只允许一个程序写入，终端可以同时读取。</p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="assets/so.png" alt="" width="26" height="26">so</a><a class="quiet-link" href="https://github.com/dylankyc/so/releases/tag/v0.2.0">所有下载<svg class="icon ic-external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 18 6M7 6h11v11"/></svg></a><a class="quiet-link" href="https://github.com/dylankyc/so">GitHub<svg class="icon ic-external" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 18 6M7 6h11v11"/></svg></a><a href="#top" class="up" aria-label="回到顶部"><svg class="icon ic-up" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
+<dialog id="zoom" aria-label="放大查看界面"><button type="button" class="icon-button" aria-label="关闭"><svg class="icon ic-close" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img src="assets/so.png" alt=""></dialog>
+<script>(() => {
+  "use strict";
+  const $ = (selector) => document.querySelector(selector);
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const zh = document.documentElement.lang.startsWith("zh");
+  const t = (cn, en) => (zh ? cn : en);
+  const catalog = [
+    ["海边日记.md", "文稿/随笔", "Coast journal.md", "Documents/Journal", "3 KB"],
+    ["海边的日落.jpg", "照片/旅行/厦门", "Coast at sunset.jpg", "Photos/Trips/Xiamen", "4.8 MB"],
+    ["海边散步.mp4", "视频/夏天", "Coastal walk.mp4", "Videos/Summer", "128 MB"],
+    ["海边旅行清单.pdf", "文稿/旅行", "Coast trip checklist.pdf", "Documents/Trips", "216 KB"],
+    ["旅行路线.pdf", "文稿/旅行", "Trip itinerary.pdf", "Documents/Trips", "1.2 MB"],
+    ["旅行路线 - 草稿.pdf", "下载", "Trip itinerary - draft.pdf", "Downloads", "964 KB"],
+    ["日出.mp4", "视频/夏天", "Sunrise.mp4", "Videos/Summer", "38 MB"],
+    ["日出.mp4", "视频/剪辑/导出", "Sunrise.mp4", "Videos/Edits/Exports", "12 MB"],
+    ["旅行花絮.MP4", "视频/旅行", "Trip outtakes.MP4", "Videos/Trips", "81 MB"],
+    ["灯塔.jpg", "照片/旅行/青岛", "Lighthouse.jpg", "Photos/Trips/Qingdao", "3.6 MB"],
+  ].map(([cn, dir, en, folder, size]) => ({
+    name: t(cn, en),
+    folder: t(dir, folder),
+    size,
+    ext: en.split(".").pop().toLowerCase(),
+  }));
+
+  // Only the simple patterns shown here run in the page, over the samples above.
+  function wildcard(pattern, text) {
+    let i = 0,
+      j = 0,
+      star = -1,
+      resume = 0;
+    while (j < text.length) {
+      if (pattern[i] === "*") {
+        star = i++;
+        resume = j;
+      } else if (pattern[i] === "?" || pattern[i] === text[j]) {
+        i++;
+        j++;
+      } else if (star >= 0) {
+        i = star + 1;
+        j = ++resume;
+      } else return false;
+    }
+    while (pattern[i] === "*") i++;
+    return i === pattern.length;
+  }
+
+  function filter(token) {
+    const exclude = token.startsWith("!");
+    const value = exclude ? token.slice(1) : token;
+    const ext = value.startsWith("ext:");
+    const path = value.startsWith("path:") || value.includes("/");
+    const needle = value.replace(/^(ext|path):/, "");
+    const pattern = /[*?]/.test(needle);
+    return {
+      matches(file) {
+        const text = (path ? file.folder + "/" + file.name : file.name).toLowerCase();
+        const hit = ext
+          ? needle.split(";").includes(file.ext)
+          : pattern
+            ? wildcard(needle, text)
+            : text.includes(needle);
+        return hit !== exclude;
+      },
+      highlight(file) {
+        if (exclude) return "";
+        if (ext) return "." + file.ext;
+        return pattern ? needle.split(/[*?]/).pop() : needle;
+      },
+    };
+  }
+
+  const glyphs = {
+    md: ["#edf4ff", "#4e79b0", "M7 10h6m-6 3h9m-9 3h7"],
+    jpg: ["#e3f5eb", "#378766", "M6 17l4-5 3 3 2-2 3 4ZM14 10a.7.7 0 1 0 .1 0"],
+    mp4: ["#f2ecff", "#8056ba", "M10 10v7l6-3.5Z"],
+    pdf: ["#ffebe6", "#c8523e", "M6 17q6 0 6-8 1 8 6 7-6-4-12 1Z"],
+  };
+  function element(tag, klass, value) {
+    const node = document.createElement(tag);
+    if (klass) node.className = klass;
+    if (value) node.textContent = value;
+    return node;
+  }
+  function row(file, filters) {
+    const result = element("div", "row");
+    const label = element("div", "row-name");
+    const symbol = element("span", "kind");
+    const [paper, ink, shape] = glyphs[file.ext];
+    symbol.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${ink}" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"><path fill="${paper}" d="M5 1.7h9l5.5 5.5V21a1.6 1.6 0 0 1-1.6 1.5H5A1.6 1.6 0 0 1 3.4 21V3.3A1.6 1.6 0 0 1 5 1.7Z"/><path d="M14 2v5h5${shape}"/></svg>`;
+    const name = element("b");
+    const lower = file.name.toLowerCase();
+    const words = filters.map((f) => f.highlight(file)).filter(Boolean);
+    for (let i = 0; i < lower.length;) {
+      const match = words.find((word) => lower.startsWith(word, i));
+      name.append(match ? element("mark", null, file.name.slice(i, i + match.length)) : file.name[i]);
+      i += match ? match.length : 1;
+    }
+    name.normalize();
+    label.append(symbol, name);
+    const folder = element("span", "where");
+    file.folder.split("/").forEach((part, i) => {
+      if (i) folder.append(element("i", null, "/"));
+      folder.append(part);
+    });
+    result.append(label, folder, element("span", "size", file.size));
+    return result;
+  }
+
+  const input = $("#query");
+  const examples = all(".examples button");
+  const initial = examples[0].textContent;
+  const showAll = $("#show-all");
+  const allLabel = showAll.firstChild.textContent;
+  function search() {
+    const raw = input.value.trim().toLowerCase();
+    const terms = raw.split(/\s+/).filter(Boolean).map(filter);
+    const hits = catalog.filter((file) => terms.every((term) => term.matches(file)));
+    const empty = element(
+      "p",
+      "empty",
+      t(
+        "没有匹配的示例文件。试试 *.mp4 或清空搜索。",
+        "No sample files match. Try *.mp4 or clear the search.",
+      ),
+    );
+    $("#rows").replaceChildren(...(hits.length ? hits.map((file) => row(file, terms)) : [empty]));
+    examples.forEach((b) => b.setAttribute("aria-pressed", b.textContent === raw));
+    $("#count").textContent = t(
+      `${hits.length} 项结果`,
+      `${hits.length} ${hits.length === 1 ? "result" : "results"}`,
+    );
+    $("#clear").hidden = !input.value;
+    $("#key").hidden = !!input.value;
+    showAll.firstChild.textContent = raw ? allLabel : t("恢复示例", "Reset demo");
+  }
+  function setQuery(value) {
+    input.value = value;
+    search();
+  }
+  function focusQuery() {
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+  examples.forEach((b) => b.addEventListener("click", () => setQuery(b.textContent)));
+  input.addEventListener("input", search);
+  $("#clear").addEventListener("click", () => {
+    setQuery("");
+    focusQuery();
+  });
+  $("#key").addEventListener("click", focusQuery);
+  $("#jump-demo").addEventListener("click", () => requestAnimationFrame(focusQuery));
+  showAll.addEventListener("click", () => {
+    setQuery(input.value.trim() ? "" : initial);
+    $("#try").scrollIntoView({ block: "start" });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      $("#zoom").open
+    )
+      return;
+    if (event.target === input && event.key === "Escape") {
+      setQuery("");
+    } else if (event.key === "/" && !event.target.matches("input, select, textarea")) {
+      event.preventDefault();
+      $("#try").scrollIntoView();
+      focusQuery();
+    }
+  });
+  setQuery(initial);
+  $("#try").hidden = false;
+
+  const install = $("#package");
+  const command = $("#brew-command");
+  const copy = $("#copy");
+  const copyLabel = copy.querySelector("span").textContent;
+  let copyTimer;
+  let currentOS,
+    macChoice = install.value;
+  function updateCommand() {
+    clearTimeout(copyTimer);
+    copy.querySelector("span").textContent = copyLabel;
+    copy.setAttribute("aria-label", t("复制命令", "Copy command"));
+    const choice = install.value;
+    const packages =
+      choice === "desktop" ? ["so-gpui", "so-tauri", "so-makepad", "so-desktop"] : [choice];
+    if (currentOS === "mac") macChoice = choice;
+    command.textContent =
+      choice === "cli"
+        ? "brew install dylankyc/tap/so dylankyc/tap/so-tui"
+        : "brew install --cask " + packages.map((pkg) => "dylankyc/tap/" + pkg).join(" ");
+  }
+  function choose(group, id) {
+    all(`[data-group="${group}"] button`).forEach((b) =>
+      b.setAttribute("aria-pressed", b.dataset.choice === id),
+    );
+    all(`[data-panel="${group}"]`).forEach((panel) => (panel.hidden = panel.dataset.id !== id));
+    if (group === "os") {
+      currentOS = id;
+      $("#brew").hidden = id === "win";
+      $(".select").hidden = id !== "mac";
+      $("#brew-help a").hidden = id !== "mac";
+      install.value = id === "mac" ? macChoice : "cli";
+      updateCommand();
+    }
+  }
+  all("[data-group] button").forEach((b) =>
+    b.addEventListener("click", () => {
+      choose(b.parentElement.dataset.group, b.dataset.choice);
+    }),
+  );
+  choose("views", "tauri");
+  const platform = navigator.userAgentData?.platform || navigator.platform;
+  choose(
+    "os",
+    /win/i.test(platform)
+      ? "win"
+      : /linux/i.test(platform) && !/android/i.test(navigator.userAgent)
+        ? "linux"
+        : "mac",
+  );
+  all("[data-get]").forEach((a) =>
+    a.addEventListener("click", () => {
+      if (currentOS === "mac") {
+        install.value = a.dataset.get === "terminal" ? "cli" : "so-" + a.dataset.get;
+        updateCommand();
+      }
+    }),
+  );
+  install.addEventListener("change", updateCommand);
+  copy.addEventListener("click", async () => {
+    const original = command.textContent;
+    let label;
+    try {
+      await navigator.clipboard.writeText(original);
+      label = t("已复制", "Copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label = t("已选中", "Selected");
+    }
+    if (original !== command.textContent) return;
+    copy.querySelector("span").textContent = label;
+    copy.setAttribute("aria-label", label);
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(updateCommand, 2000);
+  });
+
+  const dialog = $("#zoom");
+  all(".zoom").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const preview = link.querySelector("img");
+      const full = dialog.querySelector("img");
+      full.src = preview.src;
+      full.alt = preview.alt;
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelector("button").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  const topLine = () => $(".header").classList.toggle("raised", window.scrollY > 12);
+  window.addEventListener("scroll", topLine, { passive: true });
+  topLine();
+  const language = $("#language");
+  const other = language.getAttribute("href");
+  const setLanguageLink = () => {
+    language.href = other + location.hash;
+  };
+  window.addEventListener("hashchange", setLanguageLink);
+  setLanguageLink();
+  document.documentElement.classList.add("js");
+})();
+</script>
+</body>
+</html>
